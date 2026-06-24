@@ -9,6 +9,7 @@ include_directories(include)
 
 add_executable(rk4_solver
     src/main.cpp
-    src/rk4_solver.cpp
-    src/csv_writer.cpp
+    src/RK4Method.cpp
+    src/ODESolver.cpp
+    src/CSVWriter.cpp
 )
