@@ -15,6 +15,7 @@ set(SOLVER_SOURCES
 
 add_executable(sho_solver
     ${SOLVER_SOURCES}
+    src/problems/SHO.cpp
     src/mains/sho_main.cpp
 )
 

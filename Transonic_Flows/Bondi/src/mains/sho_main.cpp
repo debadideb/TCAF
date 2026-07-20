@@ -1,4 +1,4 @@
-#include "ODEproblem.hpp"
+#include "problems/SHO.hpp"
 #include "ODESolver.hpp"
 #include "RK4Method.hpp"
 #include "CSVWriter.hpp"
@@ -7,22 +7,6 @@
 #include <string>
 #include <cstdlib>
 #include <cstring>
-
-class SimpleHarmonicOscillator : public ODEProblem {
-private:
-    double omega_;
-
-public:
-    SimpleHarmonicOscillator(double omega) : omega_(omega) {}
-
-    std::vector<double> computeDerivative(double t, const std::vector<double>& y) const override {
-        return {y[1], -omega_ * omega_ * y[0]};
-    }
-
-    int dimension() const override { return 2; }
-
-    std::vector<std::string> variableNames() const override { return {"x", "v"}; }
-};
 
 int main(int argc, char* argv[]) {
     double omega  = 1.0;
@@ -37,7 +21,7 @@ int main(int argc, char* argv[]) {
         else if (std::strcmp(argv[i], "--output") == 0) output = argv[++i];
     }
 
-    SimpleHarmonicOscillator problem(omega);
+    SHO problem(omega);
     RK4Method rk4;
     std::vector<double> y0 = {1.0, 0.0};
 

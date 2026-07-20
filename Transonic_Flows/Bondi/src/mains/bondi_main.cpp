@@ -5,34 +5,41 @@
 
 #include <vector>
 #include <string>
-#include <cmath>
 #include <cstdlib>
 #include <cstring>
+#include <cmath>
 
 int main(int argc, char* argv[]) {
-    // Physical parameters
-    double GM    = 1.0;
-    double gamma = 1.4;
-    double c_inf = 1.0;   // sound speed at infinity
-    double h     = -0.01; // negative: integrating inward (r decreasing)
-    std::string output = "../output/Bondi_solution.csv";
+    double gamma = 4.0/3.0;
+    double r_init = 100.0;
+    double r_end = 1.0;
+    double E_init = 0.01;
+    double u_0 = 0.000001;
+    double h = - 0.01;
+    std::string output = "../output/Bondi_Anlytical_Solution/Bondi_solution.csv";
 
     for (int i = 1; i + 1 < argc; ++i) {
-        if      (std::strcmp(argv[i], "--GM")     == 0) GM     = std::strtod(argv[++i], nullptr);
-        else if (std::strcmp(argv[i], "--gamma")  == 0) gamma  = std::strtod(argv[++i], nullptr);
-        else if (std::strcmp(argv[i], "--c_inf")  == 0) c_inf  = std::strtod(argv[++i], nullptr);
+        if      (std::strcmp(argv[i], "--gamma")  == 0) gamma  = std::strtod(argv[++i], nullptr);
+        else if (std::strcmp(argv[i], "--r_init") == 0) r_init = std::strtod(argv[++i], nullptr);
+        else if (std::strcmp(argv[i], "--r_end") == 0)  r_end  = std::strtod(argv[++i], nullptr);
+        else if (std::strcmp(argv[i], "--E_init") == 0) E_init = std::strtod(argv[++i], nullptr);
+        else if (std::strcmp(argv[i], "--u_0")    == 0) u_0    = std::strtod(argv[++i], nullptr);
         else if (std::strcmp(argv[i], "--h")      == 0) h      = std::strtod(argv[++i], nullptr);
         else if (std::strcmp(argv[i], "--output") == 0) output = argv[++i];
     }
 
-    // TODO(human): compute sonic point radius r_c and sound speed c2_c
-    // Hint: r_c = GM*(5 - 3*gamma) / (4*c_inf*c_inf)
-    //       c2_c = 2*c_inf*c_inf / (5 - 3*gamma)
-    // Then set initial conditions just outside r_c:
-    //   r0  = r_c + small_epsilon
-    //   u0  = sqrt(c2_c) - small_correction   (just below sonic speed)
-    //   c2_0 = c2_c + small_correction
-    // And integrate inward to r_end (e.g. 0.1 * r_c)
+    BondiFlow problem(gamma);
+    RK4Method rk4;
+
+    double Init_Cs = std::sqrt(E_init*(gamma - 1.0));
+    std::vector<double> y0 = {u_0, Init_Cs};
+
+    ODESolver solver(problem, rk4, y0, r_init, h);
+    auto trajectory = solver.solve(r_end);
+
+    CSVWriter writer(output);
+    writer.write(problem.variableNames(), trajectory);
 
     return 0;
+
 }
