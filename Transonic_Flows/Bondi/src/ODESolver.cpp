@@ -29,3 +29,18 @@ Trajectory ODESolver::solve(double x_end) {
     }
     return systemHistory;
 }
+
+Trajectory ODESolver::solveUntil(const StopCondition& stop, std::size_t  maxSteps) {
+    Trajectory systemHistory;
+    systemHistory.push_back({x_, y_});
+
+    for (std::size_t i = 0; i < maxSteps; i++){
+        advanceStep();
+        systemHistory.push_back({x_, y_});
+        
+        if (stop(x_, y_)) 
+            break;
+    }
+
+    return systemHistory;
+}

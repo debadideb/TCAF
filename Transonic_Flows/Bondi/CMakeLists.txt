@@ -22,5 +22,6 @@ add_executable(sho_solver
 add_executable(bondi_solver
     ${SOLVER_SOURCES}
     src/problems/BondiFlow.cpp
+    src/problems/BondiFlowArcLength.cpp
     src/mains/bondi_main.cpp
 )

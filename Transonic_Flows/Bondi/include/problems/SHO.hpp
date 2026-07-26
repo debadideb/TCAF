@@ -2,8 +2,10 @@
 
 #include "ODEproblem.hpp"
 
-// Simple Harmonic Oscillator: d²x/dt² = -ω²x
-// State vector: y = {x, v}
+/* -------------------------------------------------------------------------------------------
+ * Simple Harmonic Oscillator: d²x/dt² = -ω²x. State vector: y = {x, v}.
+-------------------------------------------------------------------------------------------*/
+
 class SHO : public ODEProblem {
 private:
     double omega_;
