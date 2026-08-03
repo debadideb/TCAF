@@ -217,3 +217,9 @@ __marimo__/
 # Streamlit
 .streamlit/secrets.toml
 requirements.txt
+
+# macOS
+.DS_Store
+
+# Generated solver output (regenerable from the solver / notebook)
+Transonic_Flows/Bondi/output/
