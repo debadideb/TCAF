@@ -1,0 +1,67 @@
+{
+  "version": 6,
+  "cmakeMinimumRequired": { "major": 3, "minor": 25, "patch": 0 },
+
+  "configurePresets": [
+    {
+      "name": "base",
+      "hidden": true,
+      "binaryDir": "${sourceDir}/build/${presetName}",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Debug"
+      }
+    },
+
+    {
+      "name": "clang",
+      "displayName": "clang 22 (Homebrew LLVM) - Debug [default]",
+      "description": "Primary compiler. Note: libc++ has no submdspan yet.",
+      "inherits": "base",
+      "cacheVariables": {
+        "CMAKE_CXX_COMPILER": "/usr/local/opt/llvm/bin/clang++"
+      }
+    },
+    {
+      "name": "gcc",
+      "displayName": "gcc 16 (Homebrew) - Debug [fallback]",
+      "description": "Second compiler. libstdc++ has submdspan; keep as portability check.",
+      "inherits": "base",
+      "cacheVariables": {
+        "CMAKE_CXX_COMPILER": "/usr/local/bin/g++-16"
+      }
+    },
+
+    {
+      "name": "clang-release",
+      "displayName": "clang 22 - Release",
+      "inherits": "clang",
+      "cacheVariables": { "CMAKE_BUILD_TYPE": "Release" }
+    },
+    {
+      "name": "gcc-release",
+      "displayName": "gcc 16 - Release",
+      "inherits": "gcc",
+      "cacheVariables": { "CMAKE_BUILD_TYPE": "Release" }
+    }
+  ],
+
+  "buildPresets": [
+    { "name": "clang",         "configurePreset": "clang" },
+    { "name": "gcc",           "configurePreset": "gcc" },
+    { "name": "clang-release", "configurePreset": "clang-release" },
+    { "name": "gcc-release",   "configurePreset": "gcc-release" }
+  ],
+
+  "testPresets": [
+    {
+      "name": "clang",
+      "configurePreset": "clang",
+      "output": { "outputOnFailure": true }
+    },
+    {
+      "name": "gcc",
+      "configurePreset": "gcc",
+      "output": { "outputOnFailure": true }
+    }
+  ]
+}
