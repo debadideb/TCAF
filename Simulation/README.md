@@ -257,11 +257,15 @@ star region) is the one that breaks naive implementations.
 Simulation/
 ├── CMakeLists.txt          compiler-neutral build description
 ├── CMakePresets.json       compiler selection lives here
-├── include/tcaf/           headers (core, eos, grid, riemann, flux, ...)
-├── src/tcaf/               mirrors include/ → tcaf_core
+├── .clang-format           style is automatic; format-on-save is wired up
+├── include/tcaf/core/      Variables.hpp, EOS.hpp, IdealGasEOS.hpp, ...
+├── src/tcaf/core/          mirrors include/ -> tcaf_core
 ├── apps/                   thin main() drivers
 ├── tests/                  CTest executables, no framework
 ├── analysis/               Python: exact Riemann, convergence, diagnostics
 ├── notebooks/              Jupyter analysis
-└── build/{clang,gcc}/      gitignored
+└── build/{clang,gcc}/      gitignored, one tree per preset
 ```
+
+`core/` stays flat until it is genuinely hard to scan. Subdivide when a directory
+earns it, not on principle.

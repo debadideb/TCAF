@@ -35,6 +35,10 @@ add_library(tcaf_options INTERFACE)
 
 target_compile_options(tcaf_options INTERFACE
   -Wall -Wextra -Wpedantic
+  # Catches silent float/double mixing -- e.g. std::sqrtf() on a double, which
+  # narrows to single precision and back, quietly costing ~9 significant digits.
+  # Neither -Wall/-Wextra nor -Wfloat-conversion flags that; this does.
+  -Wdouble-promotion
   # -Wextra brings in -Wsign-compare, which catches the signed/unsigned index
   # mistakes that ghost-cell arithmetic is prone to.
   $<$<CONFIG:Debug>:-fsanitize=address,undefined>
@@ -51,17 +55,19 @@ target_link_options(tcaf_options INTERFACE
 # ---------------------------------------------------------------------------
 # Core library
 #
-# Deliberately absent until Subphase 0.1 items 2-4 provide real sources --
-# add_library() fails with no sources. When it lands:
-#
-#   add_library(tcaf_core)
-#   target_sources(tcaf_core PRIVATE src/tcaf/eos/IdealGasEOS.cpp ...)
-#   target_include_directories(tcaf_core PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
-#   target_link_libraries(tcaf_core PUBLIC tcaf_options)
-#
-# PUBLIC on the include directory because headers are part of the library's
-# interface -- apps/ and tests/ must be able to find them.
+# PUBLIC on the include directory: headers are part of the library's interface,
+# so apps/ and tests/ inherit the search path by linking tcaf_core.
+# PUBLIC on tcaf_options: consumers get the same warnings and sanitizers.
 # ---------------------------------------------------------------------------
+add_library(tcaf_core)
+
+target_sources(tcaf_core PRIVATE
+  src/tcaf/core/IdealGasEOS.cpp
+  src/tcaf/core/VarConversion.cpp
+)
+
+target_include_directories(tcaf_core PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
+target_link_libraries(tcaf_core PUBLIC tcaf_options)
 
 # ---------------------------------------------------------------------------
 # Subdirectories

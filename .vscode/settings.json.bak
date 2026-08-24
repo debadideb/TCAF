@@ -1,0 +1,14 @@
+{
+    "workbench.colorTheme": "Dark 2026",
+    "cmake.sourceDirectory": "/Users/arnabdeb/arnab_workspace/TCAF/Transonic_Flows/Bondi",
+    "better-comments.multilineComments": true,
+    "better-comments.highlightPlainText": false,
+    "better-comments.tags": [
+        { "tag": "!",    "color": "#FF2D00", "strikethrough": false, "underline": false, "backgroundColor": "transparent", "bold": false, "italic": false },
+        { "tag": "?",    "color": "#3498DB", "strikethrough": false, "underline": false, "backgroundColor": "transparent", "bold": false, "italic": false },
+        { "tag": "*",    "color": "#2ECC71", "strikethrough": false, "underline": false, "backgroundColor": "transparent", "bold": false, "italic": false },
+        { "tag": "todo", "color": "#FF8C00", "strikethrough": false, "underline": false, "backgroundColor": "transparent", "bold": false, "italic": false },
+        { "tag": "===",  "color": "#00BCD4", "strikethrough": false, "underline": false, "backgroundColor": "transparent", "bold": true,  "italic": false },
+        { "tag": "//",   "color": "#5C6370", "strikethrough": true,  "underline": false, "backgroundColor": "transparent", "bold": false, "italic": false }
+    ]
+}

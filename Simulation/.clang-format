@@ -1,0 +1,33 @@
+# Matches the style already in use in Simulation/ and Transonic_Flows/Bondi/.
+# Scoped to Simulation/ deliberately: a repo-root config would also govern the
+# committed Bondi tree and produce a large reformat diff for no benefit.
+Language:        Cpp
+BasedOnStyle:    LLVM
+
+IndentWidth:     4
+TabWidth:        4
+UseTab:          Never
+ColumnLimit:     110
+
+# `public:` sits at the same indent as `class`, members one level in.
+AccessModifierOffset: -4
+
+# Contents of `namespace tcaf { ... }` are indented.
+NamespaceIndentation: All
+
+# `double& x`, not `double &x` -- matches ODESolver.hpp's `const ODEProblem& problem`.
+PointerAlignment: Left
+ReferenceAlignment: Pointer
+
+# `: problem_(problem), method_(method)` starting its own line.
+BreakConstructorInitializers: BeforeColon
+PackConstructorInitializers: NextLine
+
+AllowShortFunctionsOnASingleLine: Inline
+AlwaysBreakTemplateDeclarations: Yes
+FixNamespaceComments: False
+
+# Sort within each block, but don't merge blocks -- keeps system vs project
+# includes separated the way ODESolver.hpp has them.
+SortIncludes:    CaseSensitive
+IncludeBlocks:   Preserve

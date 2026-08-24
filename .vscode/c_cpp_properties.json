@@ -6,11 +6,12 @@
                 "${workspaceFolder}/**"
             ],
             "defines": [],
-            "compilerPath": "/usr/bin/clang",
+            "compilerPath": "/usr/local/opt/llvm/bin/clang++",
             "cStandard": "c17",
-            "cppStandard": "c++17",
+            "cppStandard": "c++26",
             "intelliSenseMode": "macos-clang-x64",
             "compileCommands": [
+                "${workspaceFolder}/Simulation/build/clang/compile_commands.json",
                 "${workspaceFolder}/Transonic_Flows/Bondi/build/compile_commands.json"
             ]
         }
