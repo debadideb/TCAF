@@ -226,3 +226,8 @@ Transonic_Flows/Bondi/output/
 
 # Local working agreement for the AI assistant — not versioned
 CLAUDE.md
+
+# Claude session memory, agent and skills -- local, like CLAUDE.md
+.claude/context/
+.claude/agents/
+.claude/skills/
