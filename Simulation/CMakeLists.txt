@@ -39,6 +39,13 @@ target_compile_options(tcaf_options INTERFACE
   # narrows to single precision and back, quietly costing ~9 significant digits.
   # Neither -Wall/-Wextra nor -Wfloat-conversion flags that; this does.
   -Wdouble-promotion
+  # Catches silent narrowing between numeric types: a double coordinate returned
+  # as a std::size_t index, or a std::size_t index squeezed into an int. Both
+  # happened in Grid.hpp and compiled clean without this flag.
+  # Scope differs: clang's -Wconversion includes -Wsign-conversion (signed <->
+  # unsigned mixing, e.g. an int loop counter passed as a std::size_t index);
+  # gcc's does not. Clang is therefore the stricter preset here.
+  -Wconversion
   # -Wextra brings in -Wsign-compare, which catches the signed/unsigned index
   # mistakes that ghost-cell arithmetic is prone to.
   $<$<CONFIG:Debug>:-fsanitize=address,undefined>

@@ -1,5 +1,6 @@
 {
     "workbench.colorTheme": "Dark 2026",
+    "editor.fontSize": 13.2,
     "cmake.sourceDirectory": "/Users/arnabdeb/arnab_workspace/TCAF/Transonic_Flows/Bondi",
     "better-comments.multilineComments": true,
     "better-comments.highlightPlainText": false,
