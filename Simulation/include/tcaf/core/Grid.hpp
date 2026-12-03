@@ -9,17 +9,17 @@ namespace tcaf {
     enum class Geometry { Cartesian, Cylindrical };
     struct AxisSpec {
         double min, max;
-        std::size_t nreal;
+        std::size_t nphysical;
     };
 
     class Grid {
     private:
         Geometry geometry_;
-        std::size_t nghost_;    /* Number of the ghost cells needed to implement boundary conditions */
-        std::size_t ax0NReal_;  /* Number of the compute/real grid cells in axis-0 direction */
-        std::size_t ax1NReal_;  /* Number of the compute/real grid cells in axis-1 direction */
-        std::size_t ax0NTotal_; /* Compute/Real + ghost cells in axis-0 direction */
-        std::size_t ax1NTotal_; /* Compute/Real + ghost cells in axis-1 direction */
+        std::size_t nghost_;       /* Number of the ghost cells needed to implement boundary conditions */
+        std::size_t ax0NPhysical_; /* Number of the physical grid cells in axis-0 direction */
+        std::size_t ax1NPhysical_; /* Number of the physical grid cells in axis-1 direction */
+        std::size_t ax0NTotal_;    /* Physical + ghost cells in axis-0 direction */
+        std::size_t ax1NTotal_;    /* Physical + ghost cells in axis-1 direction */
 
         std::vector<double> ax0Face_;
         std::vector<double> ax1Face_;
@@ -31,49 +31,20 @@ namespace tcaf {
         std::vector<double> ax1AreaFactor_;
 
     public:
-        Grid(Geometry geometry, AxisSpec axis_0, AxisSpec axis_1, std::size_t nghost)
-            : geometry_(geometry),
-              nghost_(nghost),
-              ax0NReal_(axis_0.nreal),
-              ax1NReal_(axis_1.nreal),
-              ax0NTotal_(axis_0.nreal + 2 * nghost),
-              ax1NTotal_(axis_1.nreal + 2 * nghost),
-              ax0Face_(ax0NTotal_ + 1),
-              ax1Face_(ax1NTotal_ + 1),
-              ax0Centre_(ax0NTotal_),
-              ax1Centre_(ax1NTotal_),
-              ax0Width_(ax0NTotal_),
-              ax1Width_(ax1NTotal_),
-              ax0AreaFactor_(ax0NTotal_ + 1),
-              ax1AreaFactor_(ax0NTotal_) {
-
-            assert(
-                axis_0.nreal > 0 &&
-                "Axis-0 (Cartesian: x-Axis, Cylindrical: r-Axis) must have at least one real/compute cell");
-            assert(
-                axis_1.nreal > 0 &&
-                "Axis-1 (Cartesian: y-Axis, Cylindrical: z-Axis) must have at least one real/compute cell");
-            assert(axis_0.max > axis_0.min && "Max position on Axis-0 (Cartesian: x-Axis, Cylindrical: "
-                                              "r-Axis) must be greater than min position");
-            assert(axis_1.max > axis_1.min && "Max position on Axis-1 (Cartesian: y-Axis, Cylindrical: "
-                                              "z-Axis) must be greater than min position");
-            if (geometry_ == Geometry::Cylindrical)
-                assert(axis_0.min >= 0.0 &&
-                       "For cylindrical co-ordinate system minimum radial distance must be zzero or positve");
-        }
+        Grid(Geometry geometry, AxisSpec axis_0, AxisSpec axis_1, std::size_t nghost);
 
         Geometry getGeometry() const { return geometry_; }
 
         std::size_t getNGhost() const { return nghost_; }
-        std::size_t getAx0NReal() const { return ax0NReal_; }
-        std::size_t getAx1NReal() const { return ax1NReal_; }
+        std::size_t getAx0NPhysical() const { return ax0NPhysical_; }
+        std::size_t getAx1NPhysical() const { return ax1NPhysical_; }
         std::size_t getAx0NTotal() const { return ax0NTotal_; }
         std::size_t getAx1NTotal() const { return ax1NTotal_; }
 
-        std::size_t getAx0RealBegin() const { return nghost_; }
-        std::size_t getAx0RealEnd() const { return nghost_ + ax0NReal_; }
-        std::size_t getAx1RealBegin() const { return nghost_; }
-        std::size_t getAx1RealEnd() const { return nghost_ + ax1NReal_; }
+        std::size_t getAx0PhysicalBegin() const { return nghost_; }
+        std::size_t getAx0PhysicalEnd() const { return nghost_ + ax0NPhysical_; }
+        std::size_t getAx1PhysicalBegin() const { return nghost_; }
+        std::size_t getAx1PhysicalEnd() const { return nghost_ + ax1NPhysical_; }
 
         double getAx0Width(std::size_t i) const {
             assert(i < ax0Width_.size() && "axis-0 cell index is out of range");

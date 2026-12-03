@@ -1,13 +1,58 @@
 # CTest executables. No framework -- a test is a plain program returning 0 or
 # nonzero, registered with add_test().
 #
-# First real test arrives with Subphase 0.1 item 6: the standalone exact-Riemann
-# check against Toro Table 4.1, which must pass BEFORE the solver is wired into
-# any time loop.
-#
 # Pattern for each:
 #   add_executable(test_exact_riemann test_exact_riemann.cpp)
 #   target_link_libraries(test_exact_riemann PRIVATE tcaf_core tcaf_options)
 #   add_test(NAME exact_riemann COMMAND test_exact_riemann)
 #
-# Nothing registered yet -- ctest correctly reports "No tests were found".
+# Run:  ctest --preset clang        (or gcc)       all tests
+#       ctest --preset clang -L grid                 only the Grid tests
+
+# ---------------------------------------------------------------------------
+# Grid (Subphase 0.1, item 4)
+# ---------------------------------------------------------------------------
+
+# Values: counts, index maps, faces/centres/widths, areas/volumes, both geometries.
+add_executable(test_grid test_grid.cpp)
+target_link_libraries(test_grid PRIVATE tcaf_core tcaf_options)
+add_test(NAME grid_values COMMAND test_grid)
+set_tests_properties(grid_values PROPERTIES LABELS grid)
+
+# Rejections: each case makes one illegal call; the named assert must fire.
+#
+# Why not WILL_FAIL: CTest reports a process killed by abort() (what a failing
+# assert does) as "Exception", a FAILURE, even with WILL_FAIL or
+# PASS_REGULAR_EXPRESSION set (checked, CTest 4.5.1). test_grid_death.cpp turns
+# the abort into a normal exit, and PASS_REGULAR_EXPRESSION checks the printed
+# assert CONDITION -- so a different assert firing, or none, fails the test.
+# The regex matches the condition text only (not the function name), because
+# macOS and glibc print assert messages in different orders.
+#
+# Release builds define NDEBUG and compile asserts out: the program exits 77,
+# reported as "Skipped".
+add_executable(test_grid_death test_grid_death.cpp)
+target_link_libraries(test_grid_death PRIVATE tcaf_core tcaf_options)
+
+function(grid_rejects case regex)
+  add_test(NAME grid_rejects_${case} COMMAND test_grid_death ${case})
+  set_tests_properties(grid_rejects_${case} PROPERTIES
+    PASS_REGULAR_EXPRESSION "${regex}"
+    SKIP_RETURN_CODE 77
+    LABELS grid)
+endfunction()
+
+# Constructor: illegal axis specifications.
+grid_rejects(ctor_ax0_no_cells           "axis_0\\.nphysical > 0")
+grid_rejects(ctor_ax1_no_cells           "axis_1\\.nphysical > 0")
+grid_rejects(ctor_ax0_max_below_min      "axis_0\\.max > axis_0\\.min")
+grid_rejects(ctor_ax1_max_equals_min     "axis_1\\.max > axis_1\\.min")
+grid_rejects(ctor_cylindrical_negative_R "axis_0\\.min >= 0\\.0")
+
+# Index maps: first index past the end, in i and in j, on a lopsided grid.
+grid_rejects(cellIndex_i_past_end        "i < ax0NTotal_ &&")
+grid_rejects(cellIndex_j_past_end        "j < ax1NTotal_ &&")
+grid_rejects(ax0FaceIndex_i_past_end     "i < \\(ax0NTotal_ \\+ 1\\)")
+grid_rejects(ax0FaceIndex_j_past_end     "j < ax1NTotal_ &&")
+grid_rejects(ax1FaceIndex_i_past_end     "i < ax0NTotal_ &&")
+grid_rejects(ax1FaceIndex_j_past_end     "j < \\(ax1NTotal_ \\+ 1\\)")
