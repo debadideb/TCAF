@@ -11,6 +11,7 @@
 //
 // Rejected inputs (constructor asserts, out-of-range indices) live in test_grid_death.cpp.
 
+#include "tcaf/core/FloatingPointTraps.hpp"
 #include "tcaf/core/Grid.hpp"
 
 #include <cmath>
@@ -246,6 +247,7 @@ namespace {
 } // namespace
 
 int main() {
+    tcaf::enableFloatingPointTraps(); // Debug: the first NaN/inf stops the run at the line that made it
     testCountsAndIndexMaps();
     testFacesCentresWidths();
     testGeometryIndependence();

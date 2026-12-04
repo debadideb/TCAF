@@ -69,6 +69,7 @@ target_link_options(tcaf_options INTERFACE
 add_library(tcaf_core)
 
 target_sources(tcaf_core PRIVATE
+  src/tcaf/core/FloatingPointTraps.cpp
   src/tcaf/core/Grid.cpp
   src/tcaf/core/IdealGasEOS.cpp
   src/tcaf/core/VarConversion.cpp

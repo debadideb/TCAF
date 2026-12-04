@@ -8,6 +8,36 @@
 #
 # Run:  ctest --preset clang        (or gcc)       all tests
 #       ctest --preset clang -L grid                 only the Grid tests
+#       ctest --preset clang -L fp                   only the floating-point trap tests
+
+# ---------------------------------------------------------------------------
+# Floating-point traps (tooling; tcaf::enableFloatingPointTraps)
+# ---------------------------------------------------------------------------
+
+# Debug on x86-64: invalid / divide-by-zero / overflow must STOP the run; underflow must not.
+# Same CTest limitation as the Grid death tests below: a process killed by a signal counts as a
+# failure, so test_fp_traps.cpp catches SIGFPE, prints "FP TRAP", and exits normally.
+# Release builds (traps off) report the must-trap cases as "Skipped" (exit 77).
+add_executable(test_fp_traps test_fp_traps.cpp)
+target_link_libraries(test_fp_traps PRIVATE tcaf_core tcaf_options)
+
+function(fp_trap_test case regex)
+  add_test(NAME fp_${case} COMMAND test_fp_traps ${case})
+  set_tests_properties(fp_${case} PROPERTIES
+    PASS_REGULAR_EXPRESSION "${regex}"
+    SKIP_RETURN_CODE 77
+    LABELS fp)
+endfunction()
+
+fp_trap_test(invalid_zero_over_zero "FP TRAP")
+fp_trap_test(invalid_sqrt_negative  "FP TRAP")
+fp_trap_test(divide_by_zero         "FP TRAP")
+fp_trap_test(overflow               "FP TRAP")
+fp_trap_test(underflow              "no trap: underflow")   # must NOT trap
+
+# Read-modify-write: bits the function must not touch (rounding, flush-to-zero) survive.
+add_test(NAME fp_keeps_other_bits COMMAND test_fp_traps keeps_other_bits)
+set_tests_properties(fp_keeps_other_bits PROPERTIES SKIP_RETURN_CODE 77 LABELS fp)
 
 # ---------------------------------------------------------------------------
 # Grid (Subphase 0.1, item 4)
