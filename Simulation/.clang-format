@@ -9,6 +9,10 @@ TabWidth:        4
 UseTab:          Never
 ColumnLimit:     110
 
+# Re-indent comments but never re-wrap them: re-wrapping breaks hand-aligned box
+# comments. Consequence: long comments are wrapped by hand, not by format-on-save.
+ReflowComments:  IndentOnly
+
 # `public:` sits at the same indent as `class`, members one level in.
 AccessModifierOffset: -4
 
