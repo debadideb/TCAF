@@ -9,6 +9,7 @@
 # Run:  ctest --preset clang        (or gcc)       all tests
 #       ctest --preset clang -L grid                 only the Grid tests
 #       ctest --preset clang -L fp                   only the floating-point trap tests
+#       ctest --preset clang -L riemann              only the ExactRiemannSolver tests
 
 # ---------------------------------------------------------------------------
 # Floating-point traps (tooling; tcaf::enableFloatingPointTraps)
@@ -86,3 +87,40 @@ grid_rejects(ax0FaceIndex_i_past_end     "i < \\(ax0NTotal_ \\+ 1\\)")
 grid_rejects(ax0FaceIndex_j_past_end     "j < ax1NTotal_ &&")
 grid_rejects(ax1FaceIndex_i_past_end     "i < ax0NTotal_ &&")
 grid_rejects(ax1FaceIndex_j_past_end     "j < \\(ax1NTotal_ \\+ 1\\)")
+
+# ---------------------------------------------------------------------------
+# ExactRiemannSolver (Subphase 0.1, items 5-6 -> Checkpoint 2)
+# ---------------------------------------------------------------------------
+
+# Values: Toro's five tests + two sonic fans vs a 60-digit reference; mirror, passive v,
+# consistency, Galilean shift; the near-vacuum Newton regression.
+add_executable(test_exact_riemann test_exact_riemann.cpp)
+target_link_libraries(test_exact_riemann PRIVATE tcaf_core tcaf_options)
+add_test(NAME riemann_values COMMAND test_exact_riemann)
+set_tests_properties(riemann_values PROPERTIES LABELS riemann)
+
+# Rejections: same SIGABRT -> PASS_REGULAR_EXPRESSION mechanism as the Grid death tests above,
+# but with FP traps ON, so each assert must fire before any NaN/inf is made.
+add_executable(test_exact_riemann_death test_exact_riemann_death.cpp)
+target_link_libraries(test_exact_riemann_death PRIVATE tcaf_core tcaf_options)
+
+function(riemann_rejects case regex)
+  add_test(NAME riemann_rejects_${case} COMMAND test_exact_riemann_death ${case})
+  set_tests_properties(riemann_rejects_${case} PROPERTIES
+    PASS_REGULAR_EXPRESSION "${regex}"
+    SKIP_RETURN_CODE 77
+    LABELS riemann)
+endfunction()
+
+# Physically inadmissible inputs.
+riemann_rejects(vacuum_generated   "\\(uR - uL\\) < \\(2 \\* \\(aL \\+ aR\\) / \\(gamma - 1\\)\\)")
+riemann_rejects(rho_left_zero      "\\(rhoL > 0 && rhoR > 0\\)")
+riemann_rejects(rho_right_negative "\\(rhoL > 0 && rhoR > 0\\)")
+riemann_rejects(p_left_zero        "\\(pL > 0 && pR > 0\\)")
+riemann_rejects(p_right_negative   "\\(pL > 0 && pR > 0\\)")
+
+# Span sizes.
+riemann_rejects(WL_wrong_size      "WL\\.size\\(\\) == NVAR")
+riemann_rejects(WR_wrong_size      "WR\\.size\\(\\) == NVAR")
+riemann_rejects(W_wrong_size       "W\\.size\\(\\) == NVAR")
+riemann_rejects(F_wrong_size       "F\\.size\\(\\) == NVAR")
