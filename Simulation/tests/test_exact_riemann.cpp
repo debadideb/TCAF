@@ -1,9 +1,9 @@
 // ExactRiemannSolver: standalone numerical test (Subphase 0.1, item 6 -> Checkpoint 2).
 //
-// Reference values: 60-digit Decimal arithmetic in Python, with its own Newton iteration, its
-// own sampler (written out separately for each side, no sigma trick) and its own flux --
-// nothing shared with the C++. Each reference was computed from the exact double this test
-// passes in, not from the decimals printed in Toro's tables.
+// Reference values: analysis/riemann_reference.py (Python Decimal, 80 digits), with its own
+// Newton iteration, its own sampler (written out separately for each side, no sigma trick) and
+// its own flux -- nothing shared with the C++. Each reference was computed from the exact double
+// this test passes in, not from the decimals printed in Toro's tables.
 //
 //   Why that matters: Toro prints Test 5's u* = 8.68975. He computed Test 5 from the UNROUNDED
 //   outputs of Tests 3 and 4 (Test 5 is their two shocked states colliding). With Table 4.1's
@@ -75,7 +75,7 @@ namespace {
         State flux;                // Godunov flux at S = 0, Conserved order
     };
 
-    // Generated from the 60-digit reference; 17 significant digits (round-trips to the double).
+    // Printed by analysis/riemann_reference.py; 17 significant digits (round-trips to the double).
     // v = 0 in every case here, so every flux[AX1_MOM] is exactly 0.
     constexpr RiemannReference cases[] = {
         {"Toro 1 (Sod)",
