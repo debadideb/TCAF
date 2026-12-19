@@ -94,6 +94,28 @@ namespace tcaf {
         std::size_t getNAx0Faces() const { return (ax0NTotal_ + 1) * ax1NTotal_; }
         std::size_t getNAx1Faces() const { return ax0NTotal_ * (ax1NTotal_ + 1); }
 
+        /*============================================================================================*
+         *  -- Flat index: how the 2D grid is stored in a 1D array                                    *
+         *                                                                                            *
+         *  Memory is one long line of numbers. A 2D array is that line plus a formula that says      *
+         *  where each element sits. The three functions below are that formula for cells and faces;  *
+         *  no other file computes it.                                                                *
+         *                                                                                            *
+         *  - First flattening:  cell (i, j)  ->  cell number c       (axis 0 varies fastest)         *
+         *        c = i + ax0NTotal * j                                                               *
+         *    Faces use the same rule with their own row length:                                      *
+         *        axis-0 faces:  i + (ax0NTotal + 1) * j        axis-1 faces:  i + ax0NTotal * j      *
+         *                                                                                            *
+         *  - Second flattening:  (cell c, variable k)  ->  position pos   (done by StateField[c])    *
+         *        pos = c * NVAR + k                                                                  *
+         *    One cell's NVAR numbers sit side by side, so one cell's state is one contiguous span.   *
+         *                                                                                            *
+         *  - Example: 2 x 3 physical cells, nghost = 1  ->  ax0NTotal = 4, ax1NTotal = 5;  NVAR = 4  *
+         *        cell (i = 1, j = 2)  ->  c = 1 + 4*2 = 9                                            *
+         *        its RHO, AX0_VEL, AX1_VEL, PRES  ->  pos = 9*4 + k = 36, 37, 38, 39                 *
+         *    Reading back:  pos / NVAR = the cell (where),  pos % NVAR = the variable (which).       *
+         *============================================================================================*/
+
         std::size_t cellIndex(std::size_t i, std::size_t j) const {
             assert(i < ax0NTotal_ && "axis-0 index is out of range");
             assert(j < ax1NTotal_ && "axis-1 index is out of range");

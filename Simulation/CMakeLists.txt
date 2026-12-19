@@ -73,6 +73,7 @@ target_sources(tcaf_core PRIVATE
   src/tcaf/core/FloatingPointTraps.cpp
   src/tcaf/core/Grid.cpp
   src/tcaf/core/IdealGasEOS.cpp
+  src/tcaf/core/PiecewiseConstant.cpp
   src/tcaf/core/VarConversion.cpp
 )
 
