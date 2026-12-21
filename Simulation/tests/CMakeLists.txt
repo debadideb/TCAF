@@ -10,6 +10,7 @@
 #       ctest --preset clang -L grid                 only the Grid tests
 #       ctest --preset clang -L fp                   only the floating-point trap tests
 #       ctest --preset clang -L riemann              only the ExactRiemannSolver tests
+#       ctest --preset clang -L kernel               only the 1D kernel tests (item 7)
 
 # ---------------------------------------------------------------------------
 # Floating-point traps (tooling; tcaf::enableFloatingPointTraps)
@@ -124,3 +125,39 @@ riemann_rejects(WL_wrong_size      "WL\\.size\\(\\) == NVAR")
 riemann_rejects(WR_wrong_size      "WR\\.size\\(\\) == NVAR")
 riemann_rejects(W_wrong_size       "W\\.size\\(\\) == NVAR")
 riemann_rejects(F_wrong_size       "F\\.size\\(\\) == NVAR")
+
+# ---------------------------------------------------------------------------
+# 1D kernel: PiecewiseConstant + GodunovFirstOrder (Subphase 0.1, item 7)
+# ---------------------------------------------------------------------------
+
+# Values: self-addressing data for the reconstruction; a Sod row vs the 60-digit reference flux;
+# rows where every cell differs vs direct solver calls; ghost delegation; one scheme per axis.
+add_executable(test_flux_kernel test_flux_kernel.cpp)
+target_link_libraries(test_flux_kernel PRIVATE tcaf_core tcaf_options)
+add_test(NAME kernel_values COMMAND test_flux_kernel)
+set_tests_properties(kernel_values PROPERTIES LABELS kernel)
+
+# Rejections: same SIGABRT -> PASS_REGULAR_EXPRESSION mechanism as above, FP traps ON.
+add_executable(test_flux_kernel_death test_flux_kernel_death.cpp)
+target_link_libraries(test_flux_kernel_death PRIVATE tcaf_core tcaf_options)
+
+function(kernel_rejects case regex)
+  add_test(NAME kernel_rejects_${case} COMMAND test_flux_kernel_death ${case})
+  set_tests_properties(kernel_rejects_${case} PROPERTIES
+    PASS_REGULAR_EXPRESSION "${regex}"
+    SKIP_RETURN_CODE 77
+    LABELS kernel)
+endfunction()
+
+# PiecewiseConstant::computeFaceStates
+kernel_rejects(pc_no_ghosts              "requiredGhosts_ <= nGhost")
+kernel_rejects(pc_W_one_cell_short       "W\\.size\\(\\) == \\(\\(nPhysical \\+ 2 \\* nGhost\\) \\* NVAR\\)")
+kernel_rejects(pc_widths_one_short       "mesh\\.cell_widths\\.size\\(\\) == \\(nPhysical \\+ 2 \\* nGhost\\)")
+kernel_rejects(pc_WL_one_face_short      "WL\\.size\\(\\) == \\(nPhysical \\+ 1\\) \\* NVAR && WR\\.size\\(\\)")
+kernel_rejects(pc_WR_one_face_short      "WL\\.size\\(\\) == \\(nPhysical \\+ 1\\) \\* NVAR && WR\\.size\\(\\)")
+
+# GodunovFirstOrder
+kernel_rejects(godunov_zero_cells        "nPhysical > 0")
+kernel_rejects(godunov_wrong_axis        "mesh\\.nphysical == nPhysical_")
+kernel_rejects(godunov_F_one_face_short  "F\\.size\\(\\) == \\(\\(nPhysical_ \\+ 1\\) \\* NVAR\\)")
+kernel_rejects(godunov_no_ghosts         "requiredGhosts_ <= nGhost")

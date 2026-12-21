@@ -71,6 +71,7 @@ add_library(tcaf_core)
 target_sources(tcaf_core PRIVATE
   src/tcaf/core/ExactRiemannSolver.cpp
   src/tcaf/core/FloatingPointTraps.cpp
+  src/tcaf/core/GodunovFirstOrder.cpp
   src/tcaf/core/Grid.cpp
   src/tcaf/core/IdealGasEOS.cpp
   src/tcaf/core/PiecewiseConstant.cpp
